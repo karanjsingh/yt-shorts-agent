@@ -1,0 +1,23 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30
+SQLAlchemy>=2.0,<3
+PyMySQL>=1.1
+alembic>=1.13
+pydantic-settings>=2.4
+python-dotenv>=1.0
+celery[redis]>=5.4
+redis>=5.0
+openai>=1.50
+google-api-python-client>=2.140
+google-auth-oauthlib>=1.2
+google-auth-httplib2>=0.2
+google-auth>=2.34
+requests>=2.32
+feedparser>=6.0
+Pillow>=10.4
+python-multipart>=0.0.9
+tenacity>=9.0
+
+# Official LangChain Deep Agents Python SDK
+deepagents>=0.3.0
+langchain-openai>=0.3.0

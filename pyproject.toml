@@ -1,0 +1,39 @@
+[project]
+name = "yt-shorts-agent-v2"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "karanjsinghh", email = "karanjeet.singh@visionias.in" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.13",
+    "celery[redis]>=5.4",
+    "deepagents>=0.3.0",
+    "fastapi>=0.115,<1",
+    "feedparser>=6.0",
+    "google-api-python-client>=2.140",
+    "google-auth>=2.34",
+    "google-auth-httplib2>=0.2",
+    "google-auth-oauthlib>=1.2",
+    "langchain-openai>=0.3.0",
+    "openai>=1.50",
+    "pillow>=10.4",
+    "pydantic-settings>=2.4",
+    "pymysql>=1.1",
+    "python-dotenv>=1.0",
+    "python-multipart>=0.0.9",
+    "redis>=5.0",
+    "requests>=2.32",
+    "sqlalchemy>=2.0,<3",
+    "tenacity>=9.0",
+    "uvicorn[standard]>=0.30",
+]
+
+[project.scripts]
+yt-shorts-agent-v2 = "yt_shorts_agent_v2:main"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
