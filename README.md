@@ -1,6 +1,6 @@
 # YouTube Shorts AI Agent (Windows + MySQL 8 + Redis)
 
-Local-first FastAPI project. It discovers trend signals, drafts an original idea/script with OpenAI, creates a narration, renders a vertical MP4 with FFmpeg, checks basic output properties, and optionally uploads through YouTube OAuth.
+Local-first FastAPI project. It discovers trend signals, drafts an original idea/script with a configurable LangChain-supported LLM, creates narration with Edge TTS, renders a vertical MP4 with FFmpeg, checks basic output properties, and optionally uploads through YouTube OAuth.
 
 ## Important limitations of this starter
 - Google Trends RSS is an unofficial discovery feed and is not a guaranteed complete trend ranking. It can return no results; the project also supports YouTube most-popular discovery when `YOUTUBE_API_KEY` is set.
@@ -14,7 +14,7 @@ Local-first FastAPI project. It discovers trend signals, drafts an original idea
 2. MySQL Server 8 running locally.
 3. Redis running locally (native Redis-compatible Windows service or Docker Desktop).
 4. FFmpeg and FFprobe installed and available on PATH.
-5. OpenAI API key.
+5. An API key for your selected LLM provider (or a local Ollama server).
 6. Google Cloud project with YouTube Data API v3 enabled and OAuth consent configured.
 
 Check tools in PowerShell:
@@ -44,7 +44,9 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
-Edit `.env`: set MySQL credentials, `OPENAI_API_KEY`, and leave `AUTO_PUBLISH=false` initially.
+Edit `.env`: set MySQL credentials, choose `LLM_PROVIDER` and `LLM_MODEL`, provide the corresponding provider key, and leave `AUTO_PUBLISH=false` initially.
+
+The default configuration is Groq (`LLM_PROVIDER=groq`, `LLM_MODEL=llama-3.3-70b-versatile`). Supported `LLM_PROVIDER` values are `google_genai`, `groq`, `anthropic`, and `ollama`. Set `GOOGLE_API_KEY`, `GROQ_API_KEY`, or `ANTHROPIC_API_KEY` for the selected cloud provider. Ollama runs locally and does not need a provider key. Both the script-generation pipeline and Deep Agents use this same provider configuration. Add another LangChain provider by installing its LangChain integration and registering its provider identifier in `app/agents/model_provider.py`.
 
 ## 4. Start Redis
 If using Docker Desktop:
@@ -123,7 +125,7 @@ After a successful private test and OAuth consent:
 - `Error 111/Connection refused` to Redis: start Redis and verify `redis-cli ping`.
 - `ffmpeg not recognized`: add FFmpeg `bin` folder to PATH and reopen terminal.
 - OAuth redirect/consent errors: check Desktop OAuth client, enabled API, consent-screen test users, and local browser.
-- OpenAI errors: verify API key, billing/credits, model access and network.
+- LLM errors: verify the selected provider key, model access, and network (or that the Ollama service is running).
 - Windows Celery: use `--pool=solo`; do not use the default prefork pool on Windows.
 
 ## Security
@@ -140,7 +142,7 @@ The requested modes are defaults: `SPAWNING_MODE=dynamic`, `ORGANIZATION_MODE=hi
 ## Upgrade
 1. Back up your V1 database and project folder.
 2. Install/activate the existing `.venv` and run `pip install -r requirements.txt`.
-3. Set `DEEP_AGENT_MODEL` to a model supported by your configured LangChain provider; default is `openai:gpt-5.5`. Set `OPENAI_API_KEY`.
+3. Configure `LLM_PROVIDER`, `LLM_MODEL`, and the selected provider's API key as described above.
 4. Run `alembic upgrade head` to create `deep_agent_tasks`.
 5. Start API and Celery worker as in V1. Windows Celery uses `--pool=solo`.
 

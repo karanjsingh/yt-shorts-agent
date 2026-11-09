@@ -1,17 +1,33 @@
 import json
-from openai import OpenAI
-from app.config import settings
+from typing import Any
 
-def generate_json(instructions: str, prompt: str) -> dict:
-    if not settings.openai_api_key:
-        raise RuntimeError("OPENAI_API_KEY is missing in .env")
-    client = OpenAI(api_key=settings.openai_api_key)
-    response = client.responses.create(
-        model=settings.openai_model,
-        instructions=instructions + "\nReturn valid JSON only. No markdown fences.",
-        input=prompt,
+from langchain_core.messages import HumanMessage, SystemMessage
+
+from app.agents.model_provider import create_chat_model
+
+def generate_json(instructions: str, prompt: str) -> dict[str, Any]:
+    response = create_chat_model().invoke(
+        [
+            SystemMessage(
+                content=instructions + "\nReturn valid JSON only. No markdown fences."
+            ),
+            HumanMessage(content=prompt),
+        ]
     )
-    text = response.output_text.strip()
+    content = response.content
+    if isinstance(content, str):
+        text = content.strip()
+    elif isinstance(content, list):
+        text = "\n".join(
+            item["text"]
+            for item in content
+            if isinstance(item, dict) and isinstance(item.get("text"), str)
+        ).strip()
+    else:
+        raise TypeError(f"Unsupported LLM response content: {type(content).__name__}")
     if text.startswith("```"):
         text = text.split("\n", 1)[1].rsplit("```", 1)[0].strip()
-    return json.loads(text)
+    result = json.loads(text)
+    if not isinstance(result, dict):
+        raise ValueError("LLM response must be a JSON object")
+    return result

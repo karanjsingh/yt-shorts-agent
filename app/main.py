@@ -90,3 +90,30 @@ def list_agent_workspace():
     base = Path(settings.agent_workspace).resolve()
     base.mkdir(parents=True, exist_ok=True)
     return {"root": str(base), "files": [str(p.relative_to(base)) for p in base.rglob("*") if p.is_file()]}
+
+# Manual triggers: run the pipelines inline (no Celery / Redis / worker needed).
+# These are plain `def` endpoints, so FastAPI runs them in a threadpool and the
+# server stays responsive. The HTTP request blocks until the pipeline finishes.
+from app.agents.orchestrator import ShortsOrchestrator
+from app.agents.deep_tasks import execute_task
+
+@app.post("/api/v1/generate/sync")
+def trigger_generation_sync(payload: GenerateRequest):
+    try:
+        result = ShortsOrchestrator().run_daily_pipeline(niche=payload.niche, publish=payload.publish)
+    except Exception as exc:
+        raise HTTPException(500, f"Pipeline failed: {exc}")
+    return {"message": "Pipeline completed", "niche": payload.niche, "publish_requested": payload.publish, "result": result}
+
+@app.post("/api/v2/agent/tasks/sync")
+def submit_deep_agent_task_sync(payload: dict):
+    prompt = str(payload.get("prompt", "")).strip()
+    if not prompt:
+        raise HTTPException(422, "prompt is required")
+    task_id = create_task(prompt, str(payload.get("task_type", "shorts_pipeline")))
+    try:
+        result = execute_task(task_id)
+    except Exception as exc:
+        # execute_task already marked the DB row as failed.
+        raise HTTPException(500, {"task_id": task_id, "status": "failed", "error": str(exc)})
+    return {"task_id": task_id, "status": "completed", "result": result, "workspace": settings.agent_workspace}

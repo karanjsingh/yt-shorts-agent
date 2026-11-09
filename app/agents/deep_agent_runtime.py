@@ -3,6 +3,7 @@ The SDK owns delegation/tool execution; SQL task records and filesystem workspac
 """
 from pathlib import Path
 from app.config import settings
+from app.agents.model_provider import create_chat_model
 
 try:
     from deepagents import create_deep_agent
@@ -24,7 +25,7 @@ SYSTEM = """You are the hierarchical supervisor for a local YouTube Shorts produ
 def build_agent():
     # Deep Agents' task tool creates true SDK subagents. FilesystemBackend makes artifacts shared/persistent.
     return create_deep_agent(
-        model=settings.deep_agent_model,
+        model=create_chat_model(),
         system_prompt=SYSTEM,
         subagents=SUBAGENTS,
         backend=FilesystemBackend(root_dir=str(WORKSPACE)),
