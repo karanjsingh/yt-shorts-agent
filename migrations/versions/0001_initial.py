@@ -12,7 +12,7 @@ def upgrade():
     op.create_table("niches",
         sa.Column("id", sa.Integer(), primary_key=True),
         sa.Column("name", sa.String(160), nullable=False, unique=True),
-        sa.Column("keywords", sa.Text(), nullable=False, server_default=""),
+        sa.Column("keywords", sa.Text(), nullable=False),
         sa.Column("language", sa.String(20), nullable=False, server_default="en"),
         sa.Column("active", sa.Boolean(), nullable=False, server_default=sa.true()),
         sa.Column("created_at", sa.DateTime(), nullable=False))
@@ -24,7 +24,7 @@ def upgrade():
         sa.Column("source_url", sa.String(1000)),
         sa.Column("niche", sa.String(160), nullable=False, server_default="general"),
         sa.Column("score", sa.Float(), nullable=False, server_default="0"),
-        sa.Column("summary", sa.Text(), nullable=False, server_default=""),
+        sa.Column("summary", sa.Text(), nullable=False),
         sa.Column("discovered_at", sa.DateTime(), nullable=False),
         sa.Column("used", sa.Boolean(), nullable=False, server_default=sa.false()))
     op.create_index("ix_trends_topic", "trends", ["topic"])
@@ -43,7 +43,7 @@ def upgrade():
         sa.Column("narration", sa.Text(), nullable=False),
         sa.Column("scenes", sa.JSON(), nullable=False),
         sa.Column("title", sa.String(100), nullable=False),
-        sa.Column("description", sa.Text(), nullable=False, server_default=""),
+        sa.Column("description", sa.Text(), nullable=False),
         sa.Column("hashtags", sa.String(1000), nullable=False, server_default=""),
         sa.Column("status", sa.String(40), nullable=False, server_default="draft"),
         sa.Column("created_at", sa.DateTime(), nullable=False))
