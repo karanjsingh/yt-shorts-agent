@@ -117,3 +117,11 @@ def submit_deep_agent_task_sync(payload: dict):
         # execute_task already marked the DB row as failed.
         raise HTTPException(500, {"task_id": task_id, "status": "failed", "error": str(exc)})
     return {"task_id": task_id, "status": "completed", "result": result, "workspace": settings.agent_workspace}
+
+# Serve the dashboard from the API at /dashboard (same origin, so no CORS setup is needed).
+from pathlib import Path as _Path
+from fastapi.staticfiles import StaticFiles
+
+_dashboard_dir = _Path(__file__).resolve().parent.parent / "dashboard"
+if _dashboard_dir.is_dir():
+    app.mount("/dashboard", StaticFiles(directory=str(_dashboard_dir), html=True), name="dashboard")

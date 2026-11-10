@@ -29,6 +29,9 @@ def render_short(script: dict, audio_path: Path, output_path: Path) -> float:
     # Requires ffmpeg installed and available on PATH.
     scenes = script.get("scenes") or [{"on_screen_text": script.get("title", "Watch this"), "narration_segment": ""}]
     width, height = settings.video_width, settings.video_height
+    # ffmpeg runs with cwd=work below, so every path passed to it must be absolute.
+    audio_path = Path(audio_path).resolve()
+    output_path = Path(output_path).resolve()
     work = output_path.parent / f"frames_{output_path.stem}"
     work.mkdir(parents=True, exist_ok=True)
     font = _font(68)

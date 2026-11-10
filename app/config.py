@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     publishing_mode: str = "private"
     interface_mode: str = "both"
     llm_provider: str = "groq"
-    llm_model: str = "llama-3.3-70b-versatile"
+    llm_model: str = "openai/gpt-oss-120b"
     agent_workspace: str = "workspace"
     app_env: str = "development"
     api_host: str = "127.0.0.1"

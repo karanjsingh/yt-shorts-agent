@@ -46,7 +46,7 @@ Copy-Item .env.example .env
 ```
 Edit `.env`: set MySQL credentials, choose `LLM_PROVIDER` and `LLM_MODEL`, provide the corresponding provider key, and leave `AUTO_PUBLISH=false` initially.
 
-The default configuration is Groq (`LLM_PROVIDER=groq`, `LLM_MODEL=llama-3.3-70b-versatile`). Supported `LLM_PROVIDER` values are `google_genai`, `groq`, `anthropic`, and `ollama`. Set `GOOGLE_API_KEY`, `GROQ_API_KEY`, or `ANTHROPIC_API_KEY` for the selected cloud provider. Ollama runs locally and does not need a provider key. Both the script-generation pipeline and Deep Agents use this same provider configuration. Add another LangChain provider by installing its LangChain integration and registering its provider identifier in `app/agents/model_provider.py`.
+The default configuration is Groq (`LLM_PROVIDER=groq`, `LLM_MODEL=openai/gpt-oss-120b`). Supported `LLM_PROVIDER` values are `google_genai`, `groq`, `anthropic`, and `ollama`. Set `GOOGLE_API_KEY`, `GROQ_API_KEY`, or `ANTHROPIC_API_KEY` for the selected cloud provider. Ollama runs locally and does not need a provider key. Both the script-generation pipeline and Deep Agents use this same provider configuration. Add another LangChain provider by installing its LangChain integration and registering its provider identifier in `app/agents/model_provider.py`.
 
 ## 4. Start Redis
 If using Docker Desktop:
