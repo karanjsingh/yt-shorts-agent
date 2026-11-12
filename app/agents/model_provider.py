@@ -24,6 +24,12 @@ def create_chat_model():
             raise RuntimeError(f"{env_name} is required when LLM_PROVIDER={provider}")
         model_options["google_api_key" if provider == "google_genai" else "api_key"] = api_key
 
+    if provider == "groq":
+        # Groq's free tier has a small tokens-per-minute budget (e.g. 8000 TPM). A multi-step agent
+        # run hits it often; the API says how long to wait, so retry (with backoff) instead of failing.
+        model_options["max_retries"] = 10
+        model_options["timeout"] = 120
+
     return init_chat_model(
         settings.llm_model,
         model_provider=provider,

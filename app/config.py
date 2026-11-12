@@ -36,6 +36,19 @@ class Settings(BaseSettings):
     youtube_privacy_status: str = "private"
     youtube_category_id: str = "22"
 
+    # Shared video engine (used by both V1 and V2). Scene art comes from Cloudflare Workers AI (FLUX);
+    # without credentials, or with IMAGE_PROVIDER=none, scenes fall back to plain text cards.
+    image_provider: str = "cloudflare"  # cloudflare | none
+    cloudflare_account_id: str = ""
+    cloudflare_api_token: str = ""
+    image_model: str = "@cf/black-forest-labs/flux-1-schnell"
+    image_steps: int = 20
+    visual_style: str = (
+        "flat 2D cartoon illustration, bold clean outlines, vibrant colors, expressive friendly characters, "
+        "simple uncluttered background, animated storybook style, no text, no letters, no watermark"
+    )
+    keep_render_frames: bool = False
+
     pexels_api_key: str = ""
     daily_video_limit: int = 1
     daily_publish_hour: int = 9

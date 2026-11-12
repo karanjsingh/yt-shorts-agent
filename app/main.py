@@ -2,12 +2,20 @@ from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import desc
 from app.config import settings
+from app.logging_config import get_logger
 from app.database import get_db
 from app.models import Niche, Trend, Video, AgentRun
 from app.schemas import NicheCreate, GenerateRequest
 from app.tasks import generate_daily_shorts
 
+log = get_logger("yt.api")
+
 app = FastAPI(title=settings.app_name, version="1.0.0")
+
+@app.on_event("startup")
+def _log_startup():
+    log.info("API started: provider=%s model=%s db=%s@%s log_level=%s",
+             settings.llm_provider, settings.llm_model, settings.mysql_database, settings.mysql_host, settings.log_level)
 
 @app.get("/")
 def root():
@@ -41,6 +49,7 @@ def list_videos(limit: int = 30, db: Session = Depends(get_db)):
 @app.post("/api/v1/generate")
 def trigger_generation(payload: GenerateRequest):
     task = generate_daily_shorts.delay(payload.niche, payload.publish)
+    log.info("V1 queued via Celery task_id=%s niche=%r publish=%s", task.id, payload.niche, payload.publish)
     return {"message": "Pipeline queued", "task_id": task.id, "niche": payload.niche, "publish_requested": payload.publish}
 
 @app.get("/api/v1/tasks/{task_id}")
@@ -66,6 +75,7 @@ def submit_deep_agent_task(payload: dict, db: Session = Depends(get_db)):
         raise HTTPException(422, "prompt is required")
     task_id = create_task(prompt, str(payload.get("task_type", "shorts_pipeline")))
     celery_result = run_deep_agent_task.delay(task_id)
+    log.info("V2 queued via Celery task_id=%s celery_task_id=%s", task_id, celery_result.id)
     row = db.get(DeepAgentTask, task_id)
     row.celery_task_id = celery_result.id
     db.commit()
@@ -99,6 +109,7 @@ from app.agents.deep_tasks import execute_task
 
 @app.post("/api/v1/generate/sync")
 def trigger_generation_sync(payload: GenerateRequest):
+    log.info("POST /api/v1/generate/sync niche=%r publish=%s", payload.niche, payload.publish)
     try:
         result = ShortsOrchestrator().run_daily_pipeline(niche=payload.niche, publish=payload.publish)
     except Exception as exc:
@@ -107,6 +118,7 @@ def trigger_generation_sync(payload: GenerateRequest):
 
 @app.post("/api/v2/agent/tasks/sync")
 def submit_deep_agent_task_sync(payload: dict):
+    log.info("POST /api/v2/agent/tasks/sync")
     prompt = str(payload.get("prompt", "")).strip()
     if not prompt:
         raise HTTPException(422, "prompt is required")

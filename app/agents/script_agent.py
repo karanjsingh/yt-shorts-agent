@@ -11,6 +11,12 @@ Concept: {idea["concept"]}
 Return JSON with:
 title (max 90 chars), narration (spoken words only),
 description, hashtags (array of strings),
-scenes (array of 4-7 objects with narration_segment and on_screen_text).
+character (ONE sentence describing a single recurring cartoon character or mascot who appears in
+  every scene: species/look, colours, clothing, expression. It must be easy to redraw consistently),
+scenes (array of 4-7 objects, each with:
+  narration_segment (the exact part of the narration spoken during this scene, in order, covering all of it),
+  on_screen_text (a short caption, max 8 words),
+  visual_prompt (what the picture shows: the character's action, setting and mood. Describe only
+  visuals, never include words or text to be drawn in the image)).
 Keep the narration approximately 90-125 words.'''
         )

@@ -1,6 +1,9 @@
 from celery import Celery
 from celery.schedules import crontab
 from app.config import settings
+from app.logging_config import setup_logging
+
+setup_logging()  # make sure "yt.*" loggers write to console and logs/ inside the worker too
 
 celery_app = Celery(
     "yt_shorts",
